@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="es-AR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Caja Casa Cero y Mega · Carga rápida</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#edf2f6;color:#162638;font:16px system-ui}main{max-width:1040px;margin:auto;padding:16px}.notice{text-align:center;margin:0;background:#fff2ca;padding:9px}.top,nav,.actions,.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.top{justify-content:space-between}h1{margin:.5em 0}h2{font-size:1.2rem;margin:.1em 0 .8em}.box{margin:12px 0;background:white;padding:16px;border:1px solid #d4dee8;border-radius:12px}label{display:grid;gap:4px;font-weight:650;min-width:0}button,input,select{font:inherit;padding:8px;border-radius:8px;border:1px solid #738597;min-width:0;max-width:100%}button{cursor:pointer;color:#18314f;background:#f6f9fe;font-weight:650}button.primary,nav button[aria-current="page"]{background:#174fa9;color:white}button:disabled{opacity:.55;cursor:default}:focus-visible{outline:3px solid #0c70dc;outline-offset:2px}button:focus{border-color:#0c70dc}.grid{display:grid;gap:10px;grid-template-columns:repeat(4,minmax(0,1fr))}.pickField{min-width:0}.pickField select{width:100%;margin-top:4px}.pickLabel{display:flex;justify-content:space-between;gap:3px;align-items:center}.pickKey{padding:2px 8px;font-size:.85rem;line-height:1.2}.pickChoices button[aria-pressed="true"]{border-color:#174fa9;background:#e2edfd}.amount{font-size:2.4rem;width:100%;font-weight:750}.positive{color:#126442}.negative,.error{color:#a51a23}.muted,small{color:#496075}.keyboard{color:#294d7b}#status{margin:8px 0;min-height:1.4em}.summary{padding:10px 0;font-weight:650}.list{margin:6px 0;padding:0;list-style:none}.list button{width:100%;text-align:left;background:white;margin:3px 0}.record{display:grid;grid-template-columns:1.1fr 1.5fr 1fr 1.2fr;gap:8px;align-items:center}.badge{background:#e2edfd;color:#1c406e;border-radius:8px;padding:5px 8px}.local{font-weight:850}.toolbar{margin:12px 0}.toolbar label:first-child{min-width:0;flex:1}.toolbar input{width:100%}dialog{max-width:min(calc(100% - 24px),560px);width:100%;border:1px solid #9aaabe;border-radius:12px;padding:20px}dialog::backdrop{background:#0e233582}dialog label{margin:10px 0}dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px}dd{margin:0;overflow-wrap:anywhere}kbd{font:inherit;background:#e7eff8;padding:1px 5px;border-radius:4px}details{margin:12px 0}details label{margin-top:8px}.name{overflow-wrap:anywhere;text-align:left}.smallright{text-align:right}@media(max-width:620px){main,.box{padding:10px}.grid,.record{grid-template-columns:1fr 1fr}.toolbar>*{width:100%}.fullmobile{width:100%}.amount{font-size:1.9rem}}@media(max-width:340px){.grid,.record{grid-template-columns:1fr}dl{grid-template-columns:1fr;gap:4px}dd{margin-bottom:5px}}
+</style>
+<p class="notice"><strong>Caja conectada · Versión nueva.</strong> Guarda movimientos reales en CC Sistema.</p>
+<section id="loginBox" class="box" style="max-width:480px;margin:24px auto"><h2>Ingresar</h2><form id="loginForm"><label>Correo electrónico<input id="email" type="email" autocomplete="username" required></label><p><label>Contraseña<span class="row"><input id="password" type="password" autocomplete="current-password" required style="flex:1"><button id="eye" type="button" aria-controls="password" aria-pressed="false">Mostrar</button></span></label></p><button id="signIn" class="primary" type="submit" disabled>Entrar</button><p id="loginStatus" role="status">Conectando con Firebase…</p></form></section>
+<noscript><p>Activá JavaScript para abrir la caja.</p></noscript>
+<main id="app" hidden>
+<header class="top"><h1>Caja rápida</h1><button type="button" id="logout">Cerrar sesión</button><label>Local activo<select id="local"><option>Casa Cero</option><option>Mega Electrónica</option></select></label></header>
+<nav aria-label="Secciones"><button data-panel="load" aria-current="page">F2 · Cargar</button><button data-panel="history">F3 · Ventas y movimientos</button><button data-panel="cats">F4 · Rubros</button><button id="help">? · Atajos</button></nav>
+<p id="status" role="status" aria-live="polite"></p>
+<section id="load" class="box"><h2>Cargar en <span class="local shop"></span></h2>
+<form id="entry" novalidate>
+<div class="grid">
+<div class="pickField"><div class="pickLabel"><label for="operator">Operador</label><button type="button" class="pickKey" data-pick="operator" title="Abrir operador con O">O</button></div><select id="operator"></select></div><div class="pickField"><div class="pickLabel"><label for="type">Tipo</label><button type="button" class="pickKey" data-pick="type" title="Abrir tipo con T">T</button></div><select id="type"><option>Ingreso</option><option>Egreso</option></select></div>
+<div class="pickField"><div class="pickLabel"><label for="category">Rubro</label><button type="button" class="pickKey" data-pick="category" title="Abrir rubro con C">C</button></div><select id="category"></select></div><div class="pickField"><div class="pickLabel"><label for="payment">Medio</label><button type="button" class="pickKey" data-pick="payment" title="Abrir medio con F">F</button></div><select id="payment"><option value="1">Efectivo</option><option value="2">Mercado Pago</option><option value="3">Tarjeta</option><option value="4">Transferencia</option><option value="5">Débito</option><option value="6">Crédito</option><option value="7">Cuenta corriente</option><option value="8">Seña</option></select></div>
+</div>
+<p><label>Importe ($)<input id="amount" class="amount" inputmode="decimal" autocomplete="off" placeholder="0,00" maxlength="22" aria-describedby="quickkeys"></label></p>
+<div class="actions"><button type="submit" class="primary fullmobile" id="save" disabled></button><small id="quickkeys" class="keyboard">Importe + Enter · O operador · T tipo · C rubro · F medio · También: R33, M2, I/E e iniciales.</small></div>
+<details id="extra"><summary>F9 · Descripción y número de orden (opcionales)</summary><label>Descripción<input id="description" maxlength="150" placeholder="Ej.: CRTV"></label><label>Número de orden<input id="order" maxlength="40"></label><label>Observaciones<input id="remarks" maxlength="300"></label></details>
+</form></section>
+<section id="history" class="box" hidden><h2>Ventas y movimientos · <span class="shop"></span></h2>
+<p class="summary" id="totals"></p>
+<div class="toolbar row"><label>Buscar<input id="search" placeholder="Rubro, operador, importe u orden"></label><label>Tipo<select id="kind"><option value="">Todos</option><option>Ingreso</option><option>Egreso</option></select></label><label>Fecha<input id="day" type="date"></label></div>
+<div class="actions"><button id="export" type="button">Exportar CSV de esta vista</button><small id="legacy"></small></div><p class="muted">Flechas para elegir y Enter para abrir el detalle. / va a Buscar.</p><ul class="list" id="records" aria-label="Movimientos"></ul><p id="noRecords" class="muted">No hay movimientos con estos filtros.</p></section>
+<section id="cats" class="box" hidden><h2>Rubros · <span class="shop"></span></h2><button id="newCat" class="primary">N · Nuevo rubro</button><p class="muted">Flechas para elegir y Enter para editar. Los movimientos anteriores conservan sus rubros. En esta versión, los rubros nuevos o editados se guardan solo en este navegador.</p><ul class="list" id="categories" aria-label="Lista de rubros"></ul></section>
+</main>
+<dialog id="pickDialog" aria-labelledby="pickTitle"><h2 id="pickTitle">Elegir una opción</h2><p class="muted">Flechas para elegir · Enter confirma · Esc vuelve sin cambiar.</p><ul class="list pickChoices" id="pickOptions"></ul><button type="button" data-close="pickDialog">Cancelar · Esc</button></dialog>
+<dialog id="catDialog" aria-labelledby="catTitle"><h2 id="catTitle">Rubro</h2><form id="catForm"><label>Código de dos cifras<input id="code" required inputmode="numeric" pattern="[0-9]{2}" maxlength="2"></label><label>Nombre<input id="catName" required maxlength="60"></label><p id="catError" class="error" role="status"></p><div class="actions"><button class="primary" type="submit">Guardar rubro</button><button type="button" id="toggleCat" hidden>Desactivar</button><button type="button" data-close="catDialog">Cerrar · Esc</button></div></form></dialog>
+<dialog id="detailDialog" aria-labelledby="detailTitle"><h2 id="detailTitle">Detalle del movimiento</h2><dl id="detail"></dl><div class="actions"><button data-close="detailDialog">Volver · Esc</button><button id="remove" type="button" class="negative">Eliminar movimiento</button></div></dialog>
+<dialog id="helpDialog" aria-labelledby="helpTitle"><h2 id="helpTitle">Atajos de teclado</h2><p><kbd>F2</kbd> Cargar · <kbd>F3</kbd> Movimientos · <kbd>F4</kbd> Rubros · <kbd>F8</kbd> Elegir local · <kbd>F9</kbd> Descripción y orden.</p><p>En Cargar, desde Importe: <kbd>O</kbd> abre Operador, <kbd>T</kbd> Tipo, <kbd>C</kbd> Rubro y <kbd>F</kbd> Medio. También podés usar <kbd>I</kbd> ingreso, <kbd>E</kbd> egreso, <kbd>R</kbd> + 2 cifras para rubro; <kbd>M1</kbd> efectivo, <kbd>M2</kbd> Mercado Pago, <kbd>M3</kbd> tarjeta, <kbd>M4</kbd> transferencia, <kbd>M5</kbd> débito, <kbd>M6</kbd> crédito, <kbd>M7</kbd> cuenta corriente, <kbd>M8</kbd> seña.</p><p><kbd>PC</kbd> Pablo · <kbd>MF</kbd> Marcos · <kbd>MP</kbd> Mariano · <kbd>LB</kbd> Luciano · <kbd>GB</kbd> Gabi · <kbd>ML</kbd> Mariano.</p><p><kbd>N</kbd> crea un rubro en su pantalla. En las listas, flechas y Enter. <kbd>Tab</kbd> recorre todos los controles y <kbd>Esc</kbd> cierra el detalle o cancela un atajo.</p><button data-close="helpDialog">Cerrar · Esc</button></dialog>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import {getFirestore,collection,addDoc,query,orderBy,onSnapshot,serverTimestamp,deleteDoc,doc} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyB3rfl4Q5ibRWTBRGH_jK2zfAG56uhSU1o",
+  authDomain: "ccsistema.firebaseapp.com",
+  projectId: "ccsistema",
+  storageBucket: "ccsistema.firebasestorage.app",
+  messagingSenderId: "919346791539",
+  appId: "1:919346791539:web:52b577d226d6e816451606"
+};
+const $=x=>document.getElementById(x);
+const money=new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS'});
+const dates=new Intl.DateTimeFormat('es-AR',{dateStyle:'short',timeStyle:'short'});
+const staff={PC:'Pablo',MF:'Marcos',MP:'Mariano',LB:'Luciano',GB:'Gabi',ML:'Mariano'};
+const preset={'00':'Varios','01':'Controles TV','02':'Controles aire','03':'Controles portones','04':'Reparaciones','05':'Otros','33':'Impresiones 3D'};
+const initial=()=>Object.entries(preset).map(([code,name])=>({code,name,active:true}));
+const pickKeys={O:'operator',T:'type',C:'category',F:'payment'};
+const pickTitles={operator:'Elegir operador',type:'Elegir ingreso o egreso',category:'Elegir rubro',payment:'Elegir medio de pago'};
+const stores=['Casa Cero','Mega Electrónica'];
+let key='',auth=null,db=null,currentUser=null,unsubscribe=null,ready=false,busy=false,removing=false,currentDetail=null,session=0;
+let data={categories:Object.fromEntries(stores.map(s=>[s,initial()])),entries:[]};
+let local=stores[0], panel='load', hint='', editing=null, storage=true, invalidCategory=false;
+const note=(x,error=false)=>{$('status').textContent=x;$('status').classList.toggle('error',error)};
+function useStation(uid){
+ key='ccsistema-caja-categorias-v1:'+uid;
+ storage=true;data={categories:Object.fromEntries(stores.map(s=>[s,initial()])),entries:[]};
+ try{const raw=localStorage.getItem(key);if(raw){const saved=JSON.parse(raw);if(stores.every(s=>Array.isArray(saved?.[s])&&saved[s].some(x=>x?.code==='00'&&x.active)))data.categories=saved;}}catch{storage=false}
+}
+function persist(){if(storage&&key)try{localStorage.setItem(key,JSON.stringify(data.categories))}catch{storage=false}}
+const cats=()=>data.categories[local];
+const caption=id=>$(id).selectedOptions[0]?.textContent??'';
+const dateKey=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map((x,i)=>i?String(x).padStart(2,'0'):String(x)).join('-');
+const txt=(tag,value,klass)=>{const e=document.createElement(tag);e.textContent=value;if(klass)e.className=klass;return e};
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function cents(value){
+ const s=value.trim();
+ if(!/^(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d{1,2})?$/.test(s)&&!/^\d+\.\d{1,2}$/.test(s))return null;
+ let [n,d='']=s.includes(',')?s.split(','):/^\d+\.\d{1,2}$/.test(s)?s.split('.'):[s,''];
+ const c=Number(n.replace(/\./g,''))*100+Number(d.padEnd(2,'0'));
+ return Number.isSafeInteger(c)&&c>0&&c<=99999999999?c:null;
+}
+for(const [abbr,name] of Object.entries(staff))$('operator').append(new Option(abbr+' · '+name,abbr));
+function drawCategorySelect(){
+ const el=$('category'),selected=el.value||'00';
+ el.replaceChildren(...[...cats()].sort((a,b)=>a.code.localeCompare(b.code)).filter(x=>x.active||x.code===selected).map(x=>{
+ const o=new Option(x.code+' · '+x.name+(x.active?'':' (inactivo)'),x.code);o.disabled=!x.active;return o;
+ }));
+ el.value=cats().some(x=>x.code===selected)?selected:'00';
+}
+function drawLocal(){
+ for(const slot of document.querySelectorAll('.shop'))slot.textContent=local;
+ $('save').textContent='Guardar en '+local;
+ drawCategorySelect();drawHistory();drawCats();
+}
+function openPanel(name){
+ panel=name;hint='';
+ for(const id of ['load','history','cats'])$(id).hidden=id!==name;
+ for(const b of document.querySelectorAll('[data-panel]'))b.setAttribute('aria-current',b.dataset.panel===name?'page':'false');
+ if(name==='load')$('amount').focus();
+ if(name==='history'){drawHistory();($('records').querySelector('button')||$('search')).focus();}
+ if(name==='cats'){drawCats();($('categories').querySelector('button')||$('newCat')).focus();}
+}
+function openPicker(id){
+ if(busy)return;
+ const field=$(id), choices=$('pickOptions'), dialog=$('pickDialog');
+ if(dialog.open)return;
+ let selected=null;
+ $('pickTitle').textContent=pickTitles[id];
+ choices.replaceChildren(...Array.from(field.options).filter(o=>!o.disabled).map(o=>{
+  const li=txt('li',''), b=txt('button',o.textContent);
+  b.type='button';
+  const current=o.value===field.value;b.setAttribute('aria-pressed',String(current));if(current)selected=b;
+  b.onclick=()=>{
+   field.value=o.value;field.dispatchEvent(new Event('change',{bubbles:true}));
+   dialog.close();$('amount').focus();
+  };
+  li.append(b);return li;
+ }));
+ dialog.showModal();(selected||choices.querySelector('button')||dialog.querySelector('[data-close]')).focus();
+}
+function reset(){
+ hint='';invalidCategory=false;$('amount').value='';$('description').value='';$('order').value='';$('remarks').value='';$('type').value='Ingreso';$('payment').value='1';$('category').value='00';$('extra').open=false;
+}
+function command(k){
+ hint+=k.toUpperCase();
+ if(hint==='I'||hint==='E'){$('type').value=hint==='I'?'Ingreso':'Egreso';note(caption('type'));hint='';return}
+ if(Object.hasOwn(staff,hint)){$('operator').value=hint;note(caption('operator'));hint='';return}
+ if(/^M[1-8]$/.test(hint)){$('payment').value=hint[1];note(caption('payment'));hint='';return}
+ if(/^R\d\d$/.test(hint)){
+  const x=cats().find(y=>y.code===hint.slice(1)&&y.active);
+  invalidCategory=!x;
+  if(x){$('category').value=x.code;note(caption('category'))}else note('No hay rubro activo con código '+hint.slice(1)+'. Corregilo o apretá Esc para conservar el anterior.',true);
+  hint='';return
+ }
+ if(/^R\d?$/.test(hint)||Object.keys(staff).some(s=>s.startsWith(hint))||hint==='M'){note('Atajo: '+hint);return}
+ note('Atajo no reconocido: '+hint,true);hint='';
+}
+function lock(flag){
+ busy=flag;fieldState();
+}
+function fieldState(){
+ const inside=document.querySelectorAll('#entry input,#entry select,#entry button');
+ for(const el of inside)el.disabled=busy;
+ $('save').disabled=busy||!ready||!currentUser;
+ $('local').disabled=busy||removing;
+ $('logout').disabled=busy||removing;
+ $('remove').disabled=busy||removing||!ready;
+}
+async function save(){
+ if(!currentUser||!ready||busy||removing)return;
+ if(hint){note('Completá el atajo o cancelalo con Esc.',true);return}
+ if(invalidCategory){note('Elegí un rubro válido o apretá Esc para conservar el anterior.',true);$('amount').focus();return}
+ const amount=cents($('amount').value), cat=cats().find(x=>x.code===$('category').value&&x.active);
+ if(amount===null){note('Ingresá un importe válido mayor que cero.',true);$('amount').focus();return}
+ if(!cat){note('El rubro quedó inactivo. Elegí otro antes de guardar.',true);$('amount').focus();return}
+ const t=$('type').value, target=local, version=session;
+ const entry={local:target,tipo:t,rubro:cat.name,medio:caption('payment'),monto:amount/100,usuario:staff[$('operator').value]||'',
+ orden:$('order').value.trim(),descripcion:$('description').value.trim(),observacion:$('remarks').value.trim(),
+ fecha:serverTimestamp(),creadoPor:currentUser.uid};
+ // The existing collection and document shape are deliberately unchanged.
+ lock(true);note('Guardando en '+target+'… Esperá la confirmación.');
+ try{
+  await addDoc(collection(db,'movimientos'),entry);
+  if(session===version){reset();drawCategorySelect();note(t+' de '+money.format(amount/100)+' guardado en '+target+'.')}
+ }catch{if(session===version)note('No se pudo guardar. El importe sigue cargado. Revisá la conexión o los permisos.',true)}
+ finally{if(session===version){lock(false);if(panel==='load')$('amount').focus()}}
+}
+function visibleRows(){
+ const q=norm($('search').value.trim()), kind=$('kind').value, day=$('day').value;
+ return data.entries.filter(x=>x.local===local&&(!kind||x.type===kind)&&(!day||day===dateKey(new Date(x.date)))&&
+ (!q||norm([x.category,x.code,x.operator,x.payment,x.description,x.order,x.amount/100,money.format(x.amount/100)].join(' ')).includes(q))).reverse();
+}
+function drawHistory(){
+ const rows=visibleRows();
+ const ingreso=rows.reduce((s,x)=>s+(x.type==='Ingreso'?x.amount:0),0), egreso=rows.reduce((s,x)=>s+(x.type==='Egreso'?x.amount:0),0);
+ $('totals').textContent=rows.length+' mov. visibles · Ingresos '+money.format(ingreso/100)+' · Egresos '+money.format(egreso/100)+' · Neto '+money.format((ingreso-egreso)/100);
+ $('noRecords').hidden=!!rows.length;
+ $('records').replaceChildren(...rows.map(x=>{
+ const li=txt('li',''), b=txt('button','','record');b.type='button';b.append(txt('span',(x.date?dates.format(x.date):'Sin fecha')),txt('span',(x.code?x.code+' · ':'')+x.category,'name'),txt('span',x.payment),txt('strong',x.type+' '+money.format(x.amount/100),x.type==='Ingreso'?'positive':'negative'));b.onclick=()=>detail(x);li.append(b);return li;
+ }));
+}
+function detail(x){
+ currentDetail=x;fieldState();
+ const fields={'Local':x.local,'Fecha':x.date?dates.format(x.date):'Sin fecha','Tipo':x.type,'Importe':money.format(x.amount/100),'Rubro':(x.code?x.code+' · ':'')+x.category,'Medio':x.payment,'Operador':x.operator,'Descripción':x.description||'Sin descripción','N.º de orden':x.order||'Sin orden','Observaciones':x.remarks||'Sin observaciones'};
+ $('detail').replaceChildren(...Object.entries(fields).flatMap(([k,v])=>[txt('dt',k),txt('dd',v)]));$('detailDialog').showModal();
+}
+function drawCats(){
+ $('categories').replaceChildren(...[...cats()].sort((a,b)=>a.code.localeCompare(b.code)).map(c=>{
+ const li=txt('li',''),b=txt('button',c.code+' · '+c.name+(c.active?'':' · Inactivo'));b.onclick=()=>editCat(c);li.append(b);return li;
+ }));
+}
+function editCat(c){
+ editing=c; $('catTitle').textContent=c?'Editar rubro · '+local:'Nuevo rubro · '+local;
+ $('code').value=c?.code??'';$('code').readOnly=!!c;
+ $('catName').value=c?.name??''; $('catName').readOnly=c?.code==='00';
+ $('catError').textContent='';$('toggleCat').hidden=!c||c.code==='00';$('toggleCat').textContent=c?.active?'Desactivar rubro':'Reactivar rubro';$('catDialog').showModal();(c?$('catName'):$('code')).focus();
+}
+function finishCat(label){
+ $('catDialog').close();persist();drawCategorySelect();drawCats();
+ const buttons=[...$('categories').querySelectorAll('button')];(buttons.find(b=>b.textContent.startsWith(label.slice(0,2)+' ·'))||$('newCat')).focus();
+}
+$('catForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const code=$('code').value.trim(),name=$('catName').value.trim();
+ if(!/^\d{2}$/.test(code)||!name||!editing&&cats().some(x=>x.code===code)){$('catError').textContent='Usá un código de dos cifras sin repetir y un nombre.';return}
+ if(editing){if(editing.code!=='00')editing.name=name}else cats().push({code,name,active:true});
+ finishCat(code);note('Rubro guardado · '+code+' · '+name+(storage?'':' (solo en esta sesión).'));
+});
+$('toggleCat').onclick=()=>{if(!editing||editing.code==='00')return;editing.active=!editing.active;const c=editing;finishCat(c.code);note('Rubro '+(c.active?'reactivado':'desactivado')+'. No se cambiaron los movimientos anteriores.');};
+$('newCat').onclick=()=>editCat(null);
+$('help').onclick=()=>$('helpDialog').showModal();
+for(const b of document.querySelectorAll('[data-pick]'))b.onclick=()=>openPicker(b.dataset.pick);
+$('pickDialog').addEventListener('keydown',e=>{
+ const choices=[...$('pickOptions').querySelectorAll('button')],i=choices.indexOf(e.target);
+ if(i<0||!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
+ e.preventDefault();
+ const next=e.key==='Home'?0:e.key==='End'?choices.length-1:Math.max(0,Math.min(choices.length-1,i+(e.key==='ArrowDown'?1:-1)));
+ choices[next]?.focus();
+});
+for(const b of document.querySelectorAll('[data-panel]'))b.onclick=()=>openPanel(b.dataset.panel);
+for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>$(b.dataset.close).close();
+for(const id of ['search','kind','day'])$(id).addEventListener('input',drawHistory);
+for(const id of ['operator','type','category','payment'])$(id).addEventListener('change',()=>{hint='';if(id==='category')invalidCategory=false;note(caption(id))});
+$('local').addEventListener('change',()=>{
+ if(busy||removing){$('local').value=local;return}
+ if(($('amount').value.trim()||$('description').value.trim()||$('order').value.trim()||$('remarks').value.trim())&&!confirm('Hay una carga sin guardar. ¿Descartarla y cambiar de local?')){$('local').value=local;return}
+ local=$('local').value;reset();$('search').value='';$('kind').value='';$('day').value='';drawLocal();openPanel(panel);note('Local activo: '+local+'.');
+});
+$('entry').addEventListener('submit',e=>{e.preventDefault();save()});
+$('amount').addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
+ if(e.key==='Escape'&&(hint||invalidCategory)){e.preventDefault();hint='';invalidCategory=false;note('Atajo cancelado. Rubro: '+caption('category'));return}
+ if(e.key==='Backspace'&&hint){e.preventDefault();hint=hint.slice(0,-1);note(hint?'Atajo: '+hint:'');return}
+ if(!hint&&Object.hasOwn(pickKeys,e.key.toUpperCase())){e.preventDefault();if(!e.repeat)openPicker(pickKeys[e.key.toUpperCase()]);return}
+ if(/^[a-z]$/i.test(e.key)||(hint&&/^\d$/.test(e.key))){e.preventDefault();if(!e.repeat)command(e.key)}
+});
+document.addEventListener('keydown',e=>{
+ if(!currentUser||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.isComposing||document.querySelector('dialog[open]'))return;
+ const stop=f=>{e.preventDefault();if(!e.repeat)f()};
+ if(e.key==='F2')return stop(()=>openPanel('load'));
+ if(e.key==='F3')return stop(()=>openPanel('history'));
+ if(e.key==='F4')return stop(()=>openPanel('cats'));
+ if(e.key==='F8')return stop(()=>$('local').focus());
+ if(e.key==='F9')return stop(()=>{openPanel('load');$('extra').open=true;$('description').focus()});
+ if(e.target.matches('select,textarea,[contenteditable]')||e.target.matches('input')&&e.target!==$('amount'))return;
+ if(e.key==='?'&&!hint)return stop(()=>$('helpDialog').showModal());
+ if(panel==='history'&&e.key==='/')return stop(()=>$('search').focus());
+ if(panel==='cats'&&e.key.toLowerCase()==='n')return stop(()=>editCat(null));
+ const list=e.target.closest('.list');
+ if(list&&['ArrowDown','ArrowUp','Home','End'].includes(e.key)){
+  e.preventDefault();const b=[...list.querySelectorAll('button')],i=b.indexOf(e.target);
+  const nx=e.key==='Home'?0:e.key==='End'?b.length-1:Math.max(0,Math.min(b.length-1,i+(e.key==='ArrowDown'?1:-1)));b[nx]?.focus();
+ }
+});
+function fromFirestore(row){
+ const x=row.data(), n=Number(x.monto);
+ return {id:row.id,local:String(x.local??''),amount:Number.isFinite(n)?Math.round(n*100):0,
+  date:x.fecha?.toMillis?.()??0,type:String(x.tipo??''),category:String(x.rubro??''),code:'',
+  operator:String(x.usuario??''),payment:String(x.medio??''),description:String(x.descripcion??''),order:String(x.orden??''),remarks:String(x.observacion??'')};
+}
+function resetViews(){
+ local=stores[0];$('local').value=local;reset();$('operator').value='PC';
+ $('search').value='';$('kind').value='';$('day').value='';
+ currentDetail=null;
+ for(const d of document.querySelectorAll('dialog[open]'))d.close();
+ drawLocal();
+}
+try{
+ const f=initializeApp(firebaseConfig);auth=getAuth(f);db=getFirestore(f);
+ onAuthStateChanged(auth,u=>{
+  session++;ready=false;busy=false;removing=false;currentUser=u;
+  if(unsubscribe){unsubscribe();unsubscribe=null}
+  if(u)useStation(u.uid);else{key='';data={categories:Object.fromEntries(stores.map(s=>[s,initial()])),entries:[]}}
+  resetViews();$('app').hidden=!u;$('loginBox').hidden=!!u;fieldState();
+  if(!u){$('signIn').disabled=false;$('loginStatus').textContent='Ingresá con tu cuenta de Caja.';return}
+  note('Leyendo movimientos de Firebase…');openPanel('load');
+  const version=session;
+  unsubscribe=onSnapshot(query(collection(db,'movimientos'),orderBy('fecha','desc')),{includeMetadataChanges:true},snap=>{
+   if(session!==version)return;
+   const previouslyReady=ready;
+   ready=!snap.metadata.fromCache;
+   data.entries=snap.docs.filter(d=>!d.metadata.hasPendingWrites).map(fromFirestore);
+   const other=data.entries.filter(x=>!stores.includes(x.local)).length;
+   $('legacy').textContent=other?other+' movimiento(s) tienen otro local asignado; no se cambiaron.':'';
+   drawHistory();fieldState();
+   if(!ready&&!busy)note('Sin confirmación de Firebase. No se pueden guardar ventas todavía.',true);
+   if(ready&&!previouslyReady&&!busy)note('Caja conectada · '+local+'.');
+  },()=>{
+   if(session!==version)return;
+   ready=false;data.entries=[];drawHistory();fieldState();
+   note('Firebase no permitió leer los movimientos. No cargues ventas hasta resolverlo.',true);
+  });
+ },()=>{$('loginStatus').textContent='No se pudo verificar el acceso a Firebase.'});
+}catch{$('loginStatus').textContent='No se pudo conectar con Firebase.'}
+$('loginForm').onsubmit=async e=>{
+ e.preventDefault();if(!auth||$('signIn').disabled)return;$('signIn').disabled=true;$('loginStatus').textContent='Ingresando…';
+ try{await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);$('password').value='';$('password').type='password';$('eye').textContent='Mostrar';$('eye').setAttribute('aria-pressed','false')}
+ catch{$('loginStatus').textContent='No se pudo ingresar. Revisá correo, contraseña y conexión.'}
+ finally{$('signIn').disabled=false}
+};
+$('eye').onclick=()=>{const p=$('password'),show=p.type==='password';p.type=show?'text':'password';$('eye').textContent=show?'Ocultar':'Mostrar';$('eye').setAttribute('aria-pressed',String(show));p.focus()};
+$('logout').onclick=async()=>{if(busy||removing||!auth)return;try{await signOut(auth)}catch{note('No se pudo cerrar la sesión.',true)}};
+$('remove').onclick=async()=>{
+ const x=currentDetail;if(!x||!ready||!currentUser||busy||removing||x.local!==local)return;
+ if(!confirm('¿Eliminar de la caja real este movimiento de '+money.format(x.amount/100)+' en '+local+'? No se puede deshacer.'))return;
+ const version=session;removing=true;fieldState();
+ try{await deleteDoc(doc(db,'movimientos',x.id));if(session===version){$('detailDialog').close();note('Movimiento eliminado.');openPanel('history')}}
+ catch{if(session===version){$('detailDialog').close();note('No se pudo eliminar el movimiento.',true)}}
+ finally{if(session===version){removing=false;fieldState()}}
+};
+$('export').onclick=()=>{
+ if(!currentUser||!ready)return;
+ const q=v=>{let s=String(v??'');if(/^[\s]*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+ const lines=[['fecha','local','tipo','rubro','descripcion','medio','usuario','orden','observacion','monto'].join(';'),...visibleRows().map(x=>[x.date?dates.format(x.date):'',x.local,x.type,x.category,x.description,x.payment,x.operator,x.order,x.remarks,String(x.amount/100).replace('.',',')].map(q).join(';'))];
+ const url=URL.createObjectURL(new Blob(['\uFEFF',lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='movimientos-'+(local===stores[0]?'casa-cero':'mega')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+drawLocal();fieldState();
+</script></html>
